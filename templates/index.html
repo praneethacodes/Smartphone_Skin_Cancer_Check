@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>SkinCheck AI | Skin Lesion Screening</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: linear-gradient(135deg, #eef7ff, #f8fbff);
+            min-height: 100vh;
+            color: #172033;
+        }
+
+
+        /* ---------------- HEADER ---------------- */
+
+        .header {
+            background: white;
+            padding: 22px 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 3px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            font-size: 35px;
+        }
+
+        .logo h1 {
+            font-size: 25px;
+            color: #1769aa;
+        }
+
+        .logo p {
+            font-size: 12px;
+            color: #6b7280;
+            margin-top: 3px;
+        }
+
+        .badge {
+            background: #e8f4ff;
+            color: #1769aa;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+
+        /* ---------------- MAIN ---------------- */
+
+        .container {
+            width: 90%;
+            max-width: 1000px;
+            margin: 45px auto;
+        }
+
+        .hero {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .hero h2 {
+            font-size: 38px;
+            margin-bottom: 12px;
+            color: #111827;
+        }
+
+        .hero p {
+            color: #667085;
+            font-size: 17px;
+        }
+
+
+        /* ---------------- UPLOAD CARD ---------------- */
+
+        .card {
+            background: white;
+            border-radius: 22px;
+            padding: 35px;
+            box-shadow: 0 10px 35px rgba(30, 80, 120, 0.12);
+            margin-bottom: 25px;
+        }
+
+        .upload-area {
+            border: 2px dashed #91c9ed;
+            border-radius: 18px;
+            padding: 35px;
+            text-align: center;
+            background: #f7fbff;
+            transition: 0.3s;
+        }
+
+        .upload-area:hover {
+            border-color: #1769aa;
+            background: #f0f8ff;
+        }
+
+        .upload-icon {
+            font-size: 50px;
+            margin-bottom: 15px;
+        }
+
+        .upload-area h3 {
+            font-size: 20px;
+            margin-bottom: 8px;
+        }
+
+        .upload-area p {
+            color: #667085;
+            margin-bottom: 20px;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .choose-btn {
+            display: inline-block;
+            background: #1769aa;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        .choose-btn:hover {
+            background: #125488;
+            transform: translateY(-1px);
+        }
+
+
+        /* ---------------- IMAGE PREVIEW ---------------- */
+
+        .preview-container {
+            margin-top: 25px;
+            text-align: center;
+            display: none;
+        }
+
+        .preview-container img {
+            max-width: 100%;
+            width: 350px;
+            max-height: 350px;
+            object-fit: contain;
+            border-radius: 16px;
+            border: 1px solid #d9e2ec;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.10);
+        }
+
+        .file-name {
+            margin-top: 10px;
+            color: #667085;
+            font-size: 14px;
+        }
+
+
+        /* ---------------- ANALYZE BUTTON ---------------- */
+
+        .analyze-btn {
+            width: 100%;
+            margin-top: 25px;
+            padding: 15px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #1769aa, #0b8fac);
+            color: white;
+            font-size: 17px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .analyze-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(23, 105, 170, 0.25);
+        }
+
+        .analyze-btn:disabled {
+            background: #aab7c4;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+
+        /* ---------------- RESULT ---------------- */
+
+        .result-card {
+            background: white;
+            border-radius: 22px;
+            padding: 35px;
+            text-align: center;
+            box-shadow: 0 10px 35px rgba(30, 80, 120, 0.12);
+            margin-top: 25px;
+        }
+
+        .result-title {
+            font-size: 26px;
+            margin-bottom: 20px;
+        }
+
+        .result-icon {
+            font-size: 55px;
+            margin-bottom: 12px;
+        }
+
+        .result-label {
+            font-size: 32px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .benign {
+            color: #16803c;
+        }
+
+        .malignant {
+            color: #c62828;
+        }
+
+        .confidence {
+            font-size: 19px;
+            color: #475467;
+            margin-top: 10px;
+        }
+
+        .score {
+            font-size: 42px;
+            font-weight: bold;
+            color: #1769aa;
+            margin-top: 8px;
+        }
+
+
+        /* ---------------- WARNING ---------------- */
+
+        .warning {
+            margin-top: 25px;
+            padding: 16px;
+            border-radius: 12px;
+            background: #fff8e6;
+            border: 1px solid #f4d58d;
+            color: #6b4f00;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+
+        /* ---------------- ERROR ---------------- */
+
+        .error {
+            margin-top: 20px;
+            padding: 14px;
+            border-radius: 10px;
+            background: #fff0f0;
+            color: #c62828;
+            border: 1px solid #ffcaca;
+            text-align: center;
+        }
+
+
+        /* ---------------- MODEL PERFORMANCE ---------------- */
+
+        .performance-card {
+            background: white;
+            border-radius: 22px;
+            padding: 35px;
+            margin-top: 25px;
+            text-align: center;
+            box-shadow: 0 10px 35px rgba(30, 80, 120, 0.12);
+        }
+
+        .performance-card h2 {
+            font-size: 25px;
+            margin-bottom: 8px;
+        }
+
+        .performance-subtitle {
+            color: #667085;
+            font-size: 14px;
+            margin-bottom: 25px;
+        }
+
+        .performance-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+        }
+
+        .metric {
+            background: #f5faff;
+            border-radius: 15px;
+            padding: 20px 10px;
+        }
+
+        .metric-value {
+            font-size: 25px;
+            font-weight: bold;
+            color: #1769aa;
+            margin-bottom: 8px;
+        }
+
+        .metric-label {
+            color: #667085;
+            font-size: 13px;
+        }
+
+
+        /* ---------------- INFORMATION ---------------- */
+
+        .info-section {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            margin-top: 25px;
+        }
+
+        .info-box {
+            background: white;
+            padding: 25px;
+            border-radius: 18px;
+            text-align: center;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.06);
+        }
+
+        .info-box .icon {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .info-box h3 {
+            font-size: 16px;
+            margin-bottom: 7px;
+        }
+
+        .info-box p {
+            color: #667085;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+
+        /* ---------------- FOOTER ---------------- */
+
+        footer {
+            text-align: center;
+            padding: 30px;
+            color: #667085;
+            font-size: 13px;
+        }
+
+
+        /* ---------------- MOBILE ---------------- */
+
+        @media (max-width: 700px) {
+
+            .header {
+                padding: 18px 5%;
+            }
+
+            .badge {
+                display: none;
+            }
+
+            .logo h1 {
+                font-size: 20px;
+            }
+
+            .container {
+                width: 92%;
+                margin: 30px auto;
+            }
+
+            .hero h2 {
+                font-size: 28px;
+            }
+
+            .hero p {
+                font-size: 15px;
+            }
+
+            .card {
+                padding: 22px;
+            }
+
+            .upload-area {
+                padding: 25px 15px;
+            }
+
+            .result-label {
+                font-size: 27px;
+            }
+
+            .score {
+                font-size: 36px;
+            }
+
+            .performance-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .info-section {
+                grid-template-columns: 1fr;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<!-- ================= HEADER ================= -->
+
+<header class="header">
+
+    <div class="logo">
+
+        <div class="logo-icon">
+            🔬
+        </div>
+
+        <div>
+
+            <h1>
+                SkinCheck AI
+            </h1>
+
+            <p>
+                AI-Powered Skin Lesion Screening
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <div class="badge">
+        🤖 AI Screening
+    </div>
+
+</header>
+
+
+
+<!-- ================= MAIN ================= -->
+
+<main class="container">
+
+
+    <!-- ================= HERO ================= -->
+
+    <section class="hero">
+
+        <h2>
+            Smartphone Skin Cancer Check
+        </h2>
+
+        <p>
+            Upload a skin lesion image and let our AI model
+            provide a preliminary screening result.
+        </p>
+
+    </section>
+
+
+
+    <!-- ================= UPLOAD CARD ================= -->
+
+    <section class="card">
+
+        <div class="upload-area">
+
+            <div class="upload-icon">
+                📷
+            </div>
+
+            <h3>
+                Upload Skin Image
+            </h3>
+
+            <p>
+                Select a clear image of the skin lesion
+                from your device.
+            </p>
+
+
+            <label
+                for="imageInput"
+                class="choose-btn">
+
+                📁 Choose Image
+
+            </label>
+
+
+            <input
+                type="file"
+                name="image"
+                id="imageInput"
+                class="file-input"
+                accept="image/*"
+                form="analyzeForm"
+                required
+            >
+
+
+            <!-- IMAGE PREVIEW -->
+
+            <div
+                class="preview-container"
+                id="previewContainer">
+
+                <img
+                    id="preview"
+                    alt="Selected skin image">
+
+                <p
+                    class="file-name"
+                    id="fileName">
+                </p>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- ================= FORM ================= -->
+
+        <form
+            action="/analyze"
+            method="POST"
+            enctype="multipart/form-data"
+            id="analyzeForm">
+
+
+            <button
+                type="submit"
+                class="analyze-btn"
+                id="analyzeButton"
+                disabled>
+
+                🔍 Analyze Image
+
+            </button>
+
+        </form>
+
+
+        {% if error %}
+
+        <div class="error">
+
+            ❌ {{ error }}
+
+        </div>
+
+        {% endif %}
+
+
+    </section>
+
+
+
+    <!-- ================= RESULT ================= -->
+
+    {% if result %}
+
+    <section class="result-card">
+
+        <div class="result-title">
+            🧠 AI Screening Result
+        </div>
+
+
+        {% if result == "Benign" %}
+
+        <div class="result-icon">
+            🟢
+        </div>
+
+        <div class="result-label benign">
+            {{ result }}
+        </div>
+
+        {% else %}
+
+        <div class="result-icon">
+            🔴
+        </div>
+
+        <div class="result-label malignant">
+            {{ result }}
+        </div>
+
+        {% endif %}
+
+
+        <div class="confidence">
+            Model Confidence
+        </div>
+
+
+        <div class="score">
+            {{ confidence }}%
+        </div>
+
+
+        <div class="warning">
+
+            ⚠️ <strong>Important:</strong>
+
+            This result is generated by an AI screening
+            model and is <strong>not a medical diagnosis</strong>.
+
+            Please consult a qualified dermatologist or
+            healthcare professional for proper evaluation.
+
+        </div>
+
+    </section>
+
+    {% endif %}
+
+
+
+    <!-- ================= MODEL PERFORMANCE ================= -->
+
+    <section class="performance-card">
+
+        <h2>
+            📊 Model Performance
+        </h2>
+
+        <p class="performance-subtitle">
+            Validation performance of the trained MobileNetV2 model
+        </p>
+
+
+        <div class="performance-grid">
+
+
+            <div class="metric">
+
+                <div class="metric-value">
+                    83%
+                </div>
+
+                <div class="metric-label">
+                    Validation Accuracy
+                </div>
+
+            </div>
+
+
+            <div class="metric">
+
+                <div class="metric-value">
+                    76.5%
+                </div>
+
+                <div class="metric-label">
+                    Malignant Recall
+                </div>
+
+            </div>
+
+
+            <div class="metric">
+
+                <div class="metric-value">
+                    0.76
+                </div>
+
+                <div class="metric-label">
+                    Macro F1-Score
+                </div>
+
+            </div>
+
+
+            <div class="metric">
+
+                <div class="metric-value">
+                    MobileNetV2
+                </div>
+
+                <div class="metric-label">
+                    Deep Learning Model
+                </div>
+
+            </div>
+
+
+        </div>
+
+    </section>
+
+
+
+    <!-- ================= INFORMATION ================= -->
+
+    <section class="info-section">
+
+
+        <div class="info-box">
+
+            <div class="icon">
+                🤖
+            </div>
+
+            <h3>
+                AI Powered
+            </h3>
+
+            <p>
+                Uses a trained deep-learning model
+                for skin lesion classification.
+            </p>
+
+        </div>
+
+
+        <div class="info-box">
+
+            <div class="icon">
+                📊
+            </div>
+
+            <h3>
+                Screening Result
+            </h3>
+
+            <p>
+                Provides a preliminary category and
+                model confidence score.
+            </p>
+
+        </div>
+
+
+        <div class="info-box">
+
+            <div class="icon">
+                🛡️
+            </div>
+
+            <h3>
+                Educational Tool
+            </h3>
+
+            <p>
+                Designed for educational purposes,
+                not professional diagnosis.
+            </p>
+
+        </div>
+
+
+    </section>
+
+
+</main>
+
+
+
+<!-- ================= FOOTER ================= -->
+
+<footer>
+
+    🔬 SkinCheck AI • Educational AI Project
+
+</footer>
+
+
+
+<!-- ================= JAVASCRIPT ================= -->
+
+<script>
+
+    const imageInput =
+        document.getElementById("imageInput");
+
+    const preview =
+        document.getElementById("preview");
+
+    const previewContainer =
+        document.getElementById("previewContainer");
+
+    const fileName =
+        document.getElementById("fileName");
+
+    const analyzeButton =
+        document.getElementById("analyzeButton");
+
+
+    imageInput.addEventListener(
+        "change",
+        function () {
+
+            const file =
+                imageInput.files[0];
+
+
+            if (file) {
+
+                preview.src =
+                    URL.createObjectURL(file);
+
+                previewContainer.style.display =
+                    "block";
+
+                fileName.textContent =
+                    "Selected: " + file.name;
+
+                analyzeButton.disabled =
+                    false;
+
+            }
+
+        }
+    );
+
+
+    document.getElementById("analyzeForm")
+        .addEventListener(
+            "submit",
+            function () {
+
+                analyzeButton.disabled =
+                    true;
+
+                analyzeButton.textContent =
+                    "⏳ Analyzing Image...";
+
+            }
+        );
+
+</script>
+
+
+</body>
+
+</html>

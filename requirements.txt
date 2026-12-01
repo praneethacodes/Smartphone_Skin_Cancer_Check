@@ -1,0 +1,8 @@
+Flask
+Werkzeug
+tensorflow
+Pillow
+numpy
+pandas
+scikit-learn
+matplotlib
